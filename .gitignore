@@ -1,0 +1,19 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# OS
+.DS_Store
+
+# Large geospatial datasets
+data/raw/**/*.tif
+data/raw/**/*.tiff
+data/raw/**/*.dbf
+data/raw/**/*.shp
+data/raw/**/*.csv
+
+# Large processed rasters
+data/processed/**/*.tif
+data/processed/**/*.tiff
