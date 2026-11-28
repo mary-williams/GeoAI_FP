@@ -1,0 +1,53 @@
+{
+  "data": "/Users/mary/PycharmProjects/GeoAI_FP/data/processed/dataset_main.csv",
+  "features": [
+    "slope",
+    "elev",
+    "aspect_sin",
+    "aspect_cos",
+    "curv",
+    "lc_shrub_grass",
+    "lc_developed",
+    "lc_agriculture",
+    "lc_wetland",
+    "lc_barren",
+    "clay",
+    "sand",
+    "rain",
+    "fault_dist_km",
+    "quake_count"
+  ],
+  "groups": {
+    "terrain": [
+      "slope",
+      "elev",
+      "aspect_sin",
+      "aspect_cos",
+      "curv"
+    ],
+    "land_cover": [
+      "lc_shrub_grass",
+      "lc_developed",
+      "lc_agriculture",
+      "lc_wetland",
+      "lc_barren"
+    ],
+    "soil": [
+      "clay",
+      "sand"
+    ],
+    "rainfall": [
+      "rain"
+    ],
+    "seismic": [
+      "fault_dist_km",
+      "quake_count"
+    ]
+  },
+  "dropped_vif": [],
+  "n_blocks": 20,
+  "folds": 5,
+  "tuned": false,
+  "seed": 0,
+  "shap_available": true
+}

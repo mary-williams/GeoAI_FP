@@ -1,0 +1,12 @@
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+geopandas
+rasterio
+shapely>=2.0
+pyproj
+shap        # optional: SHAP for the random forest (script still runs without it)
+py3dep      # downloads the 3DEP DEM automatically (also installs rioxarray)
+rioxarray
