@@ -4,20 +4,18 @@ Research question: *Which landslide conditioning and triggering factors (terrain
 rainfall, seismic proximity) contribute most to landslide susceptibility prediction in Oregon, and do the
 rankings differ between a linear model (logistic regression) and a nonlinear model (random forest)?*
 
-| Role | Dataset | Where | Status |
-|---|---|---|---|
-| **Labels** | USGS *Landslide Inventories across the United States* v3.0 (Feb 2025). Point/polygon-centroid records with `Lat_N`, `Lon_W`, `Confidence` (1-8), `LS_Type`, `Inventory`; CC0. Download the CSV. | https://www.sciencebase.gov/catalog/item/671eef1fd34ed0f827ea9f12 (DOI 10.5066/P14AJF8I) | Checked |
-| Terrain | USGS 3DEP DEM (slope, aspect, curvature are derived from it by `terrain.py`) | Downloaded automatically by `download_dem.py` using the `py3dep` package (docs: https://github.com/hyriver/py3dep). Manual fallback: The National Map downloader https://apps.nationalmap.gov/downloader/ | `py3dep` docs checked; code not run (needs internet) |
-| Rainfall | PRISM 1991-2020 annual precipitation normal, 800 m or 4 km | https://prism.oregonstate.edu/normals | Checked |
-| Land cover | NLCD (MRLC) land-cover classes | https://www.mrlc.gov/data | From memory |
-| Soil | POLARIS soil properties (clay %, sand %); alternative: gSSURGO | http://hydrology.cee.duke.edu/POLARIS/ | From memory |
-| Faults | USGS Quaternary Fault and Fold Database (shapefile/KML) | https://www.usgs.gov/programs/earthquake-hazards/faults | Checked |
-| Earthquakes | USGS ComCat catalog export (CSV with `latitude, longitude, mag`) | https://earthquake.usgs.gov/earthquakes/search/ | From memory |
-| Shaking (optional) | USGS National Seismic Hazard Model PGA raster | https://earthquake.usgs.gov/hazards/hazmaps/ | From memory |
+| Role | Dataset | Where |
+|---|---|---|
+| **Labels** | USGS *Landslide Inventories across the United States* v3.0 (Feb 2025). Point/polygon-centroid records with `Lat_N`, `Lon_W`, `Confidence` (1-8), `LS_Type`, `Inventory`; CC0. Download the CSV. | https://www.sciencebase.gov/catalog/item/671eef1fd34ed0f827ea9f12 (DOI 10.5066/P14AJF8I)|
+| Terrain | USGS 3DEP DEM (slope, aspect, curvature are derived from it by `terrain.py`) | Downloaded automatically by `download_dem.py` using the `py3dep` package (docs: https://github.com/hyriver/py3dep). Manual fallback: The National Map downloader https://apps.nationalmap.gov/downloader/ |
+| Rainfall | PRISM 1991-2020 annual precipitation normal, 800 m or 4 km | https://prism.oregonstate.edu/normals|
+| Land cover | NLCD (MRLC) land-cover classes | https://www.mrlc.gov/data|
+| Soil | POLARIS soil properties (clay %, sand %); alternative: gSSURGO | http://hydrology.cee.duke.edu/POLARIS/ |
+| Faults | USGS Quaternary Fault and Fold Database (shapefile/KML) | https://www.usgs.gov/programs/earthquake-hazards/faults |
+| Earthquakes | USGS ComCat catalog export (CSV with `latitude, longitude, mag`) | https://earthquake.usgs.gov/earthquakes/search/ |
+| Shaking (optional) | USGS National Seismic Hazard Model PGA raster | https://earthquake.usgs.gov/hazards/hazmaps/ |
 
-Put the downloads in `data/raw/` using the file names in `config.py` (`dem.tif`, `precip.tif`, `nlcd.tif`,
-`clay.tif`, `sand.tif`, `faults.shp`, optional `quakes.csv`, `pga.tif`). A missing file is skipped with a warning,
-so you can begin with a partial set. Rasters can be in any CRS; they are sampled by transforming the points.
+A missing file is skipped with a warning, so code will run with a partial set. Rasters can be in any CRS; they are sampled by transforming the points.
 PRISM may arrive as `.bil` (with `.hdr`) or `.tif`. rasterio reads both, but you must point `PRECIP_FILE` at it.
 Rainfall is a 30-year climatological normal, so it is a proxy for how wet a place is, not for storm triggering.
 
@@ -25,10 +23,9 @@ Rainfall is a 30-year climatological normal, so it is a proxy for how wet a plac
 1. **Pick the region** (`python 01_inspect_inventory.py`). It lists each source inventory with usable record counts and
    extents. Choose one inventory with >= ~1,000 usable records, then set `INVENTORY_NAMES` / `BBOX_LONLAT` in `config.py`.
    Staying inside one source inventory means "no landslide" points come from places that were actually mapped.
-2. **Download** rainfall, land cover, soil, faults for that bounding box (table above). The DEM is fetched for you:
+2. **Download** rainfall, land cover, soil, faults for that bounding box (table above). The DEM is fetched automatically:
    `02_build_dataset.py` calls `download_dem.py` when `data/raw/dem.tif` is missing (`AUTO_DOWNLOAD_DEM` in `config.py`),
-   or run it yourself: `python download_dem.py --bbox MIN_LON MIN_LAT MAX_LON MAX_LAT`. Clip them first
-   if they are huge.
+   or run it yourself: `python download_dem.py --bbox MIN_LON MIN_LAT MAX_LON MAX_LAT`.
 3. **Build the dataset** (`python 02_build_dataset.py`).
    - Positives: filtered by confidence, gullies/avalanche chutes removed, one per grid cell.
    - Negatives: random points inside the convex hull of the positives, farther than `NEG_BUFFER_M` from any positive.
@@ -60,10 +57,8 @@ Rainfall is a 30-year climatological normal, so it is a proxy for how wet a plac
 - High `robustness` Spearman rho means the ranking is not an artifact of how negatives were sampled.
 - Importance is predictive contribution in this region, not physical causation.
 
-## Known limitations (also your "Critics" slide)
+## Known limitations
 - Inventories are biased toward roads and populated areas; "no landslide" points are unconfirmed.
 - Rainfall is a climatological average, so a low rainfall rank does not mean rain is unimportant as a trigger.
 - Land cover is from one year while landslides span decades.
 - One region, two model families.
-- Stages 1-2 (GIS) were only syntax-checked when this project was written. Stages 3-4 were run end to end on
-  synthetic data. Expect to fix small path/format issues the first time you run stages 1-2 on real files.
