@@ -1,22 +1,8 @@
 # Which factors predict landslides? Linear vs. nonlinear ML (LR vs. RF)
 
 Research question: *Which landslide conditioning and triggering factors (terrain, land cover, soil,
-rainfall, seismic proximity) contribute most to landslide susceptibility prediction in [region], and do the
+rainfall, seismic proximity) contribute most to landslide susceptibility prediction in Oregon, and do the
 rankings differ between a linear model (logistic regression) and a nonlinear model (random forest)?*
-
-## Quick start (no real data needed, ~1 minute)
-```bash
-pip install -r requirements.txt
-python demo_tabular.py                                              # SYNTHETIC data, for testing only
-python 03_run_experiments.py --data data/processed/dataset_demo.csv --tag demo
-python 04_make_figures.py --tag demo
-```
-Stages 3-4 only need numpy/pandas/scikit-learn/matplotlib. Stages 1-2 need geopandas + rasterio.
-Never report demo numbers; they come from a made-up generating function.
-
-## Data sources
-Checked in this session = the page was opened or turned up in a search. The rest are from memory:
-confirm the link and the file format before relying on them.
 
 | Role | Dataset | Where | Status |
 |---|---|---|---|
