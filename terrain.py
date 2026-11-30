@@ -24,12 +24,12 @@ def derive_terrain(dem_path, bounds, out_dir, crs="EPSG:5070", res=30):
             resampling=Resampling.average,
         )
 
-    gy, gx = np.gradient(z, res)                 # axis 0 = rows (south), axis 1 = cols (east)
+    gy, gx = np.gradient(z, res)  # axis 0 = rows (south), axis 1 = cols (east)
     slope = np.degrees(np.arctan(np.hypot(gx, gy)))
-    aspect = np.arctan2(-gx, gy)                 # downslope direction, radians clockwise from north
+    aspect = np.arctan2(-gx, gy)  # downslope direction, radians clockwise from north
     gyy, _ = np.gradient(gy, res)
     _, gxx = np.gradient(gx, res)
-    curv = gxx + gyy                             # Laplacian: >0 concave, <0 convex
+    curv = gxx + gyy  # Laplacian: >0 concave, <0 convex
 
     layers = {"elev": z, "slope": slope, "aspect_sin": np.sin(aspect),
               "aspect_cos": np.cos(aspect), "curv": curv}
