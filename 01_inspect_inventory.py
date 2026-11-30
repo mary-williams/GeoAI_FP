@@ -1,8 +1,9 @@
 """Stage 1: look at the USGS inventory and decide which region/inventory to study.
 
 Prints, per source inventory: number of records, number at/above MIN_CONFIDENCE and the
-lon/lat extent. Pick a dense inventory (ideally >= 1,000 usable records) with varied terrain,
-then set INVENTORY_NAMES (and optionally BBOX_LONLAT) in config.py.
+lon/lat extent.
+From this we chose to pick Oregon because it was among the regions with > 1,000 usable records and varied terrain.
+We then set INVENTORY_NAMES and BBOX_LONLAT (latter optional) in config.py.
 """
 import pandas as pd
 import config as C
@@ -12,7 +13,7 @@ def load_inventory():
     df = pd.read_csv(C.INVENTORY_CSV, low_memory=False)
     df = df.dropna(subset=["Lat_N", "Lon_W"])
     lon = df["Lon_W"].astype(float)
-    if (lon > 0).mean() > 0.5:          # some exports store west longitude as positive
+    if (lon > 0).mean() > 0.5:  # some exports store west longitude as positive
         lon = -lon
     df["lon"], df["lat"] = lon, df["Lat_N"].astype(float)
     return df

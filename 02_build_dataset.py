@@ -34,7 +34,7 @@ def sample_raster(path, xs, ys, pts_crs=C.WORK_CRS):
         for v in src.sample(zip(xs, ys), masked=True):
             out.append(np.nan if np.ma.is_masked(v[0]) else float(v[0]))
     arr = np.array(out, dtype="float64")
-    arr[arr <= -9998] = np.nan           # common nodata sentinels (-9999, -3.4e38)
+    arr[arr <= -9998] = np.nan  # common nodata sentinels (-9999, -3.4e38)
     return arr
 
 

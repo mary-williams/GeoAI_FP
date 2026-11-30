@@ -21,20 +21,21 @@ Rainfall is a 30-year climatological normal, so it is a proxy for how wet a plac
 
 ## Step by step
 1. **Pick the region** (`python 01_inspect_inventory.py`). It lists each source inventory with usable record counts and
-   extents. Choose one inventory with >= ~1,000 usable records, then set `INVENTORY_NAMES` / `BBOX_LONLAT` in `config.py`.
-   Staying inside one source inventory means "no landslide" points come from places that were actually mapped.
+   extents. We used this to decide which region had the best data (>= ~1,000 usable records), then set `INVENTORY_NAMES`
+   / `BBOX_LONLAT` in `config.py`. Staying inside one source inventory means "no landslide" points come from places that
+   were actually mapped.
 2. **Download** rainfall, land cover, soil, faults for that bounding box (table above). The DEM is fetched automatically:
    `02_build_dataset.py` calls `download_dem.py` when `data/raw/dem.tif` is missing (`AUTO_DOWNLOAD_DEM` in `config.py`),
-   or run it yourself: `python download_dem.py --bbox MIN_LON MIN_LAT MAX_LON MAX_LAT`.
-3. **Build the dataset** (`python 02_build_dataset.py`).
+   or it can also be ran seperately: `python download_dem.py --bbox MIN_LON MIN_LAT MAX_LON MAX_LAT`.
+3. **Building dataset** (`python 02_build_dataset.py`).
    - Positives: filtered by confidence, gullies/avalanche chutes removed, one per grid cell.
    - Negatives: random points inside the convex hull of the positives, farther than `NEG_BUFFER_M` from any positive.
    - Features: terrain from the DEM (elevation, slope, sin/cos aspect, curvature), rainfall, grouped land-cover
      dummies (forest = reference), clay/sand, distance to nearest fault, nearby-earthquake count.
    - Writes `data/processed/dataset_main.csv`.
-4. **Run the experiment** (`python 03_run_experiments.py --data data/processed/dataset_main.csv --tag main`).
-   - VIF screening (drops features above `--vif 5`).
-   - KMeans spatial blocks + `GroupKFold`, so neighbouring points never straddle train/test.
+4. **Run experiment** (`python 03_run_experiments.py --data data/processed/dataset_main.csv --tag main`).
+   - VIF screening (drops features above `--vif 5`). 
+   - KMeans spatial blocks + `GroupKFold`, so neighboring points never straddle train/test.
    - LR (standardized) and RF; AUC, accuracy, F1, precision, recall, Cohen's kappa per fold.
    - Importance on held-out folds: permutation importance (AUC drop), grouped permutation by factor group,
      mean |SHAP| (LR contribution = coef x standardized value; RF via TreeSHAP when `shap` is installed),

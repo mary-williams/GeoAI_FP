@@ -9,6 +9,7 @@ import json
 import numpy as np
 import pandas as pd
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from scipy.stats import spearmanr
@@ -54,12 +55,19 @@ def main(a):
     x = np.arange(len(gap))
     ax[0].bar(x - 0.2, gap.auc_random, 0.4, label="random CV", color="#bbbbbb")
     ax[0].bar(x + 0.2, gap.auc_spatial, 0.4, yerr=gap.auc_spatial_sd, label="spatial block CV", color="#55A868")
-    ax[0].set_xticks(x); ax[0].set_xticklabels(gap.model); ax[0].set_ylim(0.5, 1); ax[0].set_ylabel("AUC")
-    ax[0].set_title("Random vs spatial evaluation"); ax[0].legend()
+    ax[0].set_xticks(x);
+    ax[0].set_xticklabels(gap.model);
+    ax[0].set_ylim(0.5, 1);
+    ax[0].set_ylabel("AUC")
+    ax[0].set_title("Random vs spatial evaluation");
+    ax[0].legend()
     pm = perf.groupby("model")[["auc", "f1", "kappa"]].mean()
     pm.plot.bar(ax=ax[1], rot=0, color=["#4C72B0", "#DD8452", "#8172B2"])
-    ax[1].set_title("Spatial-CV metrics (mean over folds)"); ax[1].set_ylim(0, 1)
-    fig.tight_layout(); fig.savefig(out / "fig1_performance.png", dpi=200); plt.close(fig)
+    ax[1].set_title("Spatial-CV metrics (mean over folds)");
+    ax[1].set_ylim(0, 1)
+    fig.tight_layout();
+    fig.savefig(out / "fig1_performance.png", dpi=200);
+    plt.close(fig)
 
     # 2-4. importance
     bar_compare(summ, "perm", "feature", "Permutation importance (held-out spatial folds)",
@@ -77,11 +85,17 @@ def main(a):
     for n, r in w.iterrows():
         ax.annotate(n, (r["LR"], r["RF"]), fontsize=7, xytext=(3, 3), textcoords="offset points")
     lim = [0.5, len(w) + 0.5]
-    ax.plot(lim, lim, "--", color="grey"); ax.set_xlim(lim); ax.set_ylim(lim)
-    ax.invert_xaxis(); ax.invert_yaxis()
-    ax.set_xlabel("LR mean rank (1 = most important)"); ax.set_ylabel("RF mean rank")
+    ax.plot(lim, lim, "--", color="grey");
+    ax.set_xlim(lim);
+    ax.set_ylim(lim)
+    ax.invert_xaxis();
+    ax.invert_yaxis()
+    ax.set_xlabel("LR mean rank (1 = most important)");
+    ax.set_ylabel("RF mean rank")
     ax.set_title("Points off the diagonal = models disagree")
-    fig.tight_layout(); fig.savefig(out / "fig5_rank_comparison.png", dpi=200); plt.close(fig)
+    fig.tight_layout();
+    fig.savefig(out / "fig5_rank_comparison.png", dpi=200);
+    plt.close(fig)
 
     # disagreement table (feature moved most between models)
     w["rank_shift_(LR-RF)"] = w["LR"] - w["RF"]
@@ -94,9 +108,14 @@ def main(a):
         d = oof[oof.model == m]
         fpr, tpr, _ = roc_curve(d.y, d.prob)
         ax.plot(fpr, tpr, color=COL[m], label=f"{m} (AUC {roc_auc_score(d.y, d.prob):.2f})")
-    ax.plot([0, 1], [0, 1], "--", color="grey"); ax.set_xlabel("False positive rate"); ax.set_ylabel("True positive rate")
-    ax.set_title("Spatially held-out ROC"); ax.legend()
-    fig.tight_layout(); fig.savefig(out / "fig6_roc.png", dpi=200); plt.close(fig)
+    ax.plot([0, 1], [0, 1], "--", color="grey");
+    ax.set_xlabel("False positive rate");
+    ax.set_ylabel("True positive rate")
+    ax.set_title("Spatially held-out ROC");
+    ax.legend()
+    fig.tight_layout();
+    fig.savefig(out / "fig6_roc.png", dpi=200);
+    plt.close(fig)
 
     # 7. partial dependence, LR vs RF: the evidence for "nonlinear" explanations
     sc = import_module("03_run_experiments")
@@ -105,7 +124,7 @@ def main(a):
     Xdf, y = df[feats].astype(float), df["label"].values
     top = (s[s.model == "RF"].sort_values("mean_value", ascending=False)["name"].head(6).tolist())
     models = {m: sc.fit_model(m, Xdf.values, y, None, meta["seed"], False) for m in ["LR", "RF"]}
-    for m in models:                                  # refit on DataFrame so feature names resolve
+    for m in models:  # refit on DataFrame so feature names resolve
         models[m].fit(Xdf, y)
     fig, axes = plt.subplots(2, 3, figsize=(11, 6))
     for ax, f in zip(axes.ravel(), top):
@@ -113,10 +132,13 @@ def main(a):
             pdp = partial_dependence(mdl, Xdf, [f], kind="average", grid_resolution=30)
             gv = pdp.get("grid_values", pdp.get("values"))[0]
             ax.plot(gv, pdp["average"][0], color=COL[m], label=m)
-        ax.set_xlabel(f); ax.set_ylabel("P(landslide)")
+        ax.set_xlabel(f);
+        ax.set_ylabel("P(landslide)")
     axes.ravel()[0].legend()
     fig.suptitle("Partial dependence: curved/threshold RF line vs straight LR line = nonlinear effect")
-    fig.tight_layout(); fig.savefig(out / "fig7_partial_dependence.png", dpi=200); plt.close(fig)
+    fig.tight_layout();
+    fig.savefig(out / "fig7_partial_dependence.png", dpi=200);
+    plt.close(fig)
 
     # 8. robustness: same ranking under alternate negative sampling?
     for other in a.compare:
@@ -124,7 +146,8 @@ def main(a):
         rows = []
         for level in ["feature", "group"]:
             for m in ["LR", "RF"]:
-                p = summ[(summ.method == "perm") & (summ.level == level) & (summ.model == m)].set_index("name")["mean_value"]
+                p = summ[(summ.method == "perm") & (summ.level == level) & (summ.model == m)].set_index("name")[
+                    "mean_value"]
                 q = o[(o.method == "perm") & (o.level == level) & (o.model == m)].set_index("name")["mean_value"]
                 common = p.index.intersection(q.index)
                 if len(common) >= 3:

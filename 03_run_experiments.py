@@ -40,7 +40,7 @@ def load_dataset(path):
     df = pd.read_csv(path)
     feats = [c for g in C.FEATURE_GROUPS.values() for c in g if c in df.columns]
     df = df.dropna(subset=feats + ["label"]).reset_index(drop=True)
-    feats = [c for c in feats if df[c].std() > 0]          # drop constant columns
+    feats = [c for c in feats if df[c].std() > 0]  # drop constant columns
     return df, feats
 
 
@@ -63,6 +63,12 @@ def screen_vif(X, thresh):
             break
         dropped.append((worst["feature"], float(worst["vif"])))
         X = X.drop(columns=worst["feature"])
+
+        feature = worst["feature"]
+        vif_value = float(worst["vif"])
+
+        print(f"Dropping feature: {feature} (VIF = {vif_value:.2f})")
+
     return list(X.columns), dropped, first
 
 
@@ -107,7 +113,7 @@ def perm_importance(model, Xte, yte, cols, groups_map, n_rep, seed):
         drops = []
         for _ in range(n_rep):
             Xp = Xte.copy()
-            Xp[:, idx] = Xte[rng.permutation(len(Xte))][:, idx]      # shuffle the group jointly
+            Xp[:, idx] = Xte[rng.permutation(len(Xte))][:, idx]  # shuffle the group jointly
             drops.append(base - roc_auc_score(yte, model.predict_proba(Xp)[:, 1]))
         grp[g] = float(np.mean(drops))
     return ind, grp
@@ -281,7 +287,7 @@ def main(a):
             if s.empty:
                 continue
             w = s.pivot(index="name", columns="model", values="mean_rank")
-            if "RF" not in w.columns:          # e.g. shap package not installed -> no RF SHAP values
+            if "RF" not in w.columns:  # e.g. shap package not installed -> no RF SHAP values
                 continue
             w = w.sort_values("RF")
             print(f"\nMean rank across folds [{method}, {level}] (1 = most important):\n", w.round(2).to_string())

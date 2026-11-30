@@ -4,7 +4,7 @@ Standalone:  python download_dem.py --bbox -122.6 47.2 -121.8 47.8
 Automatic:   02_build_dataset.py calls this when data/raw/dem.tif is missing and
              AUTO_DOWNLOAD_DEM = True in config.py (bbox = study area computed from the landslide points).
 
-Needs internet. 3DEP's staged data is served at 10, 30 or 60 m; other resolutions use the slower dynamic service.
+3DEP's staged data is served at 10, 30 or 60 m; other resolutions use the slower dynamic service.
 Very large boxes can exhaust memory: lower DEM_DOWNLOAD_RES_M to 60 or narrow the study area.
 """
 import argparse
