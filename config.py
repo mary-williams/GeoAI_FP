@@ -19,8 +19,7 @@ EXCLUDE_LS_TYPE_WORDS = ["gully", "avalanche"]  # entries the USGS says may not 
 # Using a single source inventory matters: negatives are sampled only inside the area that
 # inventory actually mapped, which avoids "mapped vs. never-surveyed" bias.
 INVENTORY_NAMES = ["OR DOGAMI"]  # e.g. ["Some Inventory Abbreviation"]; empty = use all inventories
-BBOX_LONLAT = (-124.2, 42.0, -121.5, 45.7)  # (min_lon, min_lat, max_lon, max_lat) or None
-# western Oregon
+BBOX_LONLAT = (-124.2, 42.0, -121.5, 45.7)  # western Oregon. params: (min_lon, min_lat, max_lon, max_lat) or None
 
 # ---------------- Sampling ----------------
 MAX_POSITIVES = 4000  # cap for speed
